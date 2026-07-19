@@ -3,6 +3,7 @@
 import React, { useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 import L from "leaflet";
 import styles from "./CompanyMap.module.css";
 import { useRouter } from "next/navigation";
@@ -36,18 +37,21 @@ export default function CompanyMapLeaflet({ companies }: { companies: any[] }) {
   // since actual lat/lng wasn't natively hydrated in the backend DB yet.
   // We'll generate deterministic pseudo-random coords to demonstrate clustering.
   const markers = companies.map((c, i) => {
-    // Generate deterministic lat/long based on company ID/name to simulate global spread
-    const seed = c.legalName.charCodeAt(0) + c.legalName.charCodeAt(c.legalName.length - 1);
-    const lat = 35 + (seed % 20) - 10; // Around US / EU latitudes
-    const lng = -90 + (seed % 100) - 10;
-    
-    return {
-      id: c.id,
-      lat,
-      lng,
-      company: c
-    };
-  });
+      // Compute stats once per company
+      const stats = buildCompanyStats(c);
+      // Generate deterministic lat/long based on company ID/name to simulate global spread
+      const seed = c.legalName?.charCodeAt(0) ?? 0 + (c.legalName?.charCodeAt(c.legalName.length - 1) ?? 0);
+      const lat = 35 + (seed % 20) - 10; // Around US / EU latitudes
+      const lng = -90 + (seed % 100) - 10;
+      
+      return {
+        id: c.id,
+        lat,
+        lng,
+        company: c,
+        stats
+      };
+    });
 
   const bounds = L.latLngBounds(markers.map(m => [m.lat, m.lng]));
 
@@ -76,8 +80,8 @@ export default function CompanyMapLeaflet({ companies }: { companies: any[] }) {
                 </div>
               </div>
               <div className={styles.popupStats}>
-                <div><strong>{marker.company._count?.drugRelations || 0}</strong> Products</div>
-                <div><strong>{marker.company._count?.trialRelations || 0}</strong> Trials</div>
+                <div><strong>{marker.stats.products || 0}</strong> Products</div>
+                <div><strong>{marker.stats.clinicalTrials || 0}</strong> Trials</div>
               </div>
               <button 
                 className={styles.popupBtn}

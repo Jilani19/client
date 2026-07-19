@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./ProfileSidebar.module.css";
 import { Download } from "lucide-react";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 
 const MODULES = [
   { id: "overview", label: "Overview", icon: "📊" },
@@ -26,9 +27,11 @@ const MODULES = [
 
 export function ProfileSidebar({ company }: { company: any }) {
   const pathname = usePathname();
+  const stats = buildCompanyStats(company);
 
   const getBadgeCount = (key: string) => {
-    return company._count?.[key] || company[key]?.length || 0;
+    // stats keys match the required metric names
+    return (stats as any)[key] ?? 0;
   };
 
   return (

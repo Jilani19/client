@@ -10,7 +10,7 @@ export const intelligenceApi = {
     return response.data;
   },
   async getCompany(slug: string) {
-    const response = await api.get(`/companies/${slug}`);
+    const response = await api.get(`/companies/${slug}/overview`);
     return response.data;
   },
   async getCategories() {

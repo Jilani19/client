@@ -3,6 +3,7 @@
 import React from "react";
 import styles from "./CompanyGrid.module.css";
 import Image from "next/image";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 
 export function CompanyGrid({ companies }: { companies: any[] }) {
   if (!companies || companies.length === 0) {
@@ -27,6 +28,7 @@ export function CompanyGrid({ companies }: { companies: any[] }) {
     <div className={styles.grid}>
       {companies.map((company) => {
         const firstLetter = company.name ? company.name.charAt(0).toUpperCase() : 'U';
+            const stats = buildCompanyStats(company);
         
         let headquartersStr = company.hqAddress;
         if (!headquartersStr && company.country?.name) {
@@ -147,50 +149,25 @@ export function CompanyGrid({ companies }: { companies: any[] }) {
                     <span className={styles.infoValue}>{formatCurrency(company.revenue)}</span>
                   </div>
                 )}
-                {formatCurrency(company.marketCap) && (
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Market Cap</span>
-                    <span className={styles.infoValue}>{formatCurrency(company.marketCap)}</span>
-                  </div>
-                )}
+
                 
                 {/* Counts */}
-                {(company._count?.drugRelations || 0) > 0 && (
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Products</span>
-                    <span className={styles.infoValue}>{company._count?.drugRelations}</span>
-                  </div>
-                )}
-                {(company._count?.trialRelations || 0) > 0 && (
+
+                {(stats.clinicalTrials > 0 && (
                   <div className={styles.infoItem}>
                     <span className={styles.infoLabel}>Trials</span>
-                    <span className={styles.infoValue}>{company._count?.trialRelations}</span>
+                    <span className={styles.infoValue}>{stats.clinicalTrials}</span>
                   </div>
-                )}
-                {(company._count?.publications || 0) > 0 && (
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Publications</span>
-                    <span className={styles.infoValue}>{company._count?.publications}</span>
-                  </div>
-                )}
-                {(company._count?.patents || 0) > 0 && (
+                ))}
+
+                {(stats.patents > 0 && (
                   <div className={styles.infoItem}>
                     <span className={styles.infoLabel}>Patents</span>
-                    <span className={styles.infoValue}>{company._count?.patents}</span>
+                    <span className={styles.infoValue}>{stats.patents}</span>
                   </div>
-                )}
-                {(company._count?.facilities || 0) > 0 && (
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>Facilities</span>
-                    <span className={styles.infoValue}>{company._count?.facilities}</span>
-                  </div>
-                )}
-                {(company._count?.news || 0) > 0 && (
-                  <div className={styles.infoItem}>
-                    <span className={styles.infoLabel}>News</span>
-                    <span className={styles.infoValue}>{company._count?.news}</span>
-                  </div>
-                )}
+                ))}
+
+
               </div>
               
               <div className={styles.cardFooter}>

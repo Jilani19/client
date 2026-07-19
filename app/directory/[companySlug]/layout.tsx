@@ -10,6 +10,8 @@ import { ArrowLeft } from "lucide-react";
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+import { buildCompanyStats } from "@/src/lib/companyStats";
+
 export default async function CompanyProfileLayout({
   children,
   params,
@@ -28,6 +30,7 @@ export default async function CompanyProfileLayout({
   }
 
   const company = res?.data;
+  const stats = buildCompanyStats(company);
   if (!company) notFound();
 
   return (
@@ -48,36 +51,36 @@ export default async function CompanyProfileLayout({
           <div className={styles.metricCard}>
             <div className={styles.metricIconBox}><span className={styles.iconRevenue}>💰</span></div>
             <div className={styles.metricData}>
-              <div className={styles.metricValue}>{company.revenue || "$58.5B"}</div>
-              <div className={styles.metricLabel}>Revenue (2023)</div>
+                <div className={styles.metricValue}>{stats.revenue ?? "—"}</div>
+                <div className={styles.metricLabel}>Revenue (2023)</div>
             </div>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricIconBox}><span className={styles.iconEmployees}>👥</span></div>
             <div className={styles.metricData}>
-              <div className={styles.metricValue}>{company.employees ? `${(company.employees/1000).toFixed(0)}k+` : "83,000+"}</div>
-              <div className={styles.metricLabel}>Employees</div>
+                <div className={styles.metricValue}>{stats.employees != null ? stats.employees.toLocaleString() : "—"}</div>
+                <div className={styles.metricLabel}>Employees</div>
             </div>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricIconBox}><span className={styles.iconCountries}>🌍</span></div>
             <div className={styles.metricData}>
-              <div className={styles.metricValue}>{(new Set(company.facilities?.map((f:any)=>f.country)).size) || "125+"}</div>
-              <div className={styles.metricLabel}>Countries</div>
+                <div className={styles.metricValue}>{stats.countries ?? "—"}</div>
+                <div className={styles.metricLabel}>Countries</div>
             </div>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricIconBox}><span className={styles.iconTrials}>🔬</span></div>
             <div className={styles.metricData}>
-              <div className={styles.metricValue}>{company.totalTrialsCount || company.clinicalTrials?.length || "1,245+"}</div>
-              <div className={styles.metricLabel}>Clinical Trials</div>
+                <div className={styles.metricValue}>{stats.clinicalTrials ?? "—"}</div>
+                <div className={styles.metricLabel}>Clinical Trials</div>
             </div>
           </div>
           <div className={styles.metricCard}>
             <div className={styles.metricIconBox}><span className={styles.iconProducts}>💊</span></div>
             <div className={styles.metricData}>
-              <div className={styles.metricValue}>{company.drugs?.length || "450+"}</div>
-              <div className={styles.metricLabel}>Products</div>
+                <div className={styles.metricValue}>{stats.products ?? "—"}</div>
+                <div className={styles.metricLabel}>Products</div>
             </div>
           </div>
         </div>

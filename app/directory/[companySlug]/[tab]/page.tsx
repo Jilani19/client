@@ -55,8 +55,8 @@ export default async function CompanyTabPage(props: {
 
   try {
     const tabRes = await intelligenceApi.getTab(companySlug, tab, searchParams);
-    // The API returns { data: [...], metadata: {...} }. Unwrap the inner data array.
-    tabData = tabRes?.data?.data;
+    // API returns { data, metadata } directly
+    tabData = tabRes?.data;
     tabMeta = tabRes?.metadata;
   } catch (e: any) {
     console.warn(`Could not fetch independent data for tab: ${tab}`, e.message);

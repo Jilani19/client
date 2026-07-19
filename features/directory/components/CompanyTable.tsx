@@ -3,6 +3,7 @@
 import React from "react";
 import styles from "./CompanyTable.module.css";
 import Image from "next/image";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 
 export function CompanyTable({ companies }: { companies: any[] }) {
   if (!companies || companies.length === 0) {
@@ -33,6 +34,7 @@ export function CompanyTable({ companies }: { companies: any[] }) {
         <tbody>
           {companies.map((company) => {
             const firstLetter = company.name ? company.name.charAt(0).toUpperCase() : 'U';
+            const stats = buildCompanyStats(company);
             return (
               <tr key={company.id} onClick={(e) => navigateToProfile(e, company.slug)} className={styles.row}>
                 <td className={styles.nameCell}>
@@ -46,9 +48,9 @@ export function CompanyTable({ companies }: { companies: any[] }) {
                 </td>
                 <td>{company.status || "-"}</td>
                 <td>{company.employees || "-"}</td>
-                <td>{company._count?.drugRelations || 0}</td>
-                <td>{company._count?.trialRelations || 0}</td>
-                <td>{company._count?.facilities || 0}</td>
+                <td>{stats.products}</td>
+                <td>{stats.clinicalTrials}</td>
+                <td>{stats.facilities}</td>
                 <td>
                   <div className={styles.scoreBadge}>
                     {company.completenessScore}

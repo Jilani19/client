@@ -54,7 +54,7 @@ export function ProductsTab({ company }: { company: any }) {
       
       <ModuleSummaryCards 
         cards={[
-          { label: 'TOTAL PRODUCTS', value: company._count?.products || drugs.length }
+          { label: 'TOTAL PRODUCTS', value: buildCompanyStats(company).products }
         ]} 
       />
 
@@ -96,7 +96,7 @@ export function ProductsTab({ company }: { company: any }) {
           <ProvenanceBadge 
             source={prov.products?.source || "OpenFDA"} 
             lastVerified={company.lastSyncSuccess} 
-            recordCount={company._count?.products || drugs.length}
+            recordCount={buildCompanyStats(company).products}
           />
         </div>
       ) : (

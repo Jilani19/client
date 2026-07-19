@@ -305,10 +305,11 @@ export function CompanyNetworkTab({ company }: { company: any }) {
 }
 
 export function InnovationTab({ company }: { company: any }) {
-  const patents      = company._count?.patents || 0;
-  const publications = company._count?.publications || 0;
-  const trials       = company._count?.clinicalTrials || company._count?.trialRelations || 0;
-  const rdSpend      = company.rdSpend;
+  const stats = buildCompanyStats(company);
+  const patents = stats.patents;
+  const publications = stats.publications;
+  const trials = stats.clinicalTrials;
+  const rdSpend = company.rdSpend;
 
   const hasData = patents > 0 || publications > 0 || trials > 0 || rdSpend;
 

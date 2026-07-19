@@ -5,10 +5,12 @@ import { ProvenanceBadge } from "./ProvenanceBadge";
 import { ModuleSummaryCards } from "./shared/ModuleSummaryCards";
 import { ExpandableText } from "./shared/ExpandableText";
 import { Share2, Download, Printer } from "lucide-react";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 
 export function OverviewTabV2({ company }: { company: any }) {
   let prov: any = {};
   try { prov = JSON.parse(company.provenance || "{}"); } catch(e){}
+  const stats = buildCompanyStats(company);
   
   return (
     <div className={styles.container}>
@@ -52,7 +54,7 @@ export function OverviewTabV2({ company }: { company: any }) {
                 AI Summary
               </h3>
               <p style={{ color: '#15803d', fontSize: '14px', lineHeight: '1.6' }}>
-                This is an auto-generated AI summary based on the synchronized data for {company.name}. {company.name} operates primarily in the {company.industry || 'life sciences'} sector, maintaining a robust portfolio of {company._count?.products || 0} commercial products and {company._count?.trialRelations || 0} clinical trials. The company shows strong global presence and continued innovation through steady R&D investment.
+                This is an auto-generated AI summary based on the synchronized data for {company.name}. {company.name} operates primarily in the {company.industry || 'life sciences'} sector, maintaining a robust portfolio of {stats.products || 0} commercial products and {stats.clinicalTrials || 0} clinical trials. The company shows strong global presence and continued innovation through steady R&D investment.
               </p>
             </div>
           )}
@@ -234,12 +236,12 @@ export function OverviewTabV2({ company }: { company: any }) {
                   {Math.round(
                     ((company.executives?.length ? 1 : 0) +
                     (company.facilities?.length ? 1 : 0) +
-                    (company._count?.products > 0 ? 1 : 0) +
-                    (company._count?.trialRelations > 0 ? 1 : 0) +
-                    (company._count?.patents > 0 ? 1 : 0) +
-                    (company._count?.publications > 0 ? 1 : 0) +
-                    (company._count?.news > 0 ? 1 : 0) +
-                    (company._count?.documents > 0 ? 1 : 0) +
+                    (stats.products > 0 ? 1 : 0) +
+                    (stats.clinicalTrials > 0 ? 1 : 0) +
+                    (stats.patents > 0 ? 1 : 0) +
+                    (stats.publications > 0 ? 1 : 0) +
+                    (stats.news > 0 ? 1 : 0) +
+                    (stats.documents > 0 ? 1 : 0) +
                     (company.revenue ? 1 : 0) +
                     1) / 10 * 100
                   )}%
@@ -252,12 +254,12 @@ export function OverviewTabV2({ company }: { company: any }) {
                   width: `${Math.round(
                     ((company.executives?.length ? 1 : 0) +
                     (company.facilities?.length ? 1 : 0) +
-                    (company._count?.products > 0 ? 1 : 0) +
-                    (company._count?.trialRelations > 0 ? 1 : 0) +
-                    (company._count?.patents > 0 ? 1 : 0) +
-                    (company._count?.publications > 0 ? 1 : 0) +
-                    (company._count?.news > 0 ? 1 : 0) +
-                    (company._count?.documents > 0 ? 1 : 0) +
+                    (stats.products > 0 ? 1 : 0) +
+                    (stats.clinicalTrials > 0 ? 1 : 0) +
+                    (stats.patents > 0 ? 1 : 0) +
+                    (stats.publications > 0 ? 1 : 0) +
+                    (stats.news > 0 ? 1 : 0) +
+                    (stats.documents > 0 ? 1 : 0) +
                     (company.revenue ? 1 : 0) +
                     1) / 10 * 100
                   )}%` 
@@ -290,22 +292,22 @@ export function OverviewTabV2({ company }: { company: any }) {
                   <span className={styles.snapshotValue}>{company.rdSpend}</span>
                 </div>
               )}
-              {company._count?.products > 0 && (
+              {stats.products > 0 && (
                 <div className={styles.snapshotItem}>
                   <span className={styles.snapshotLabel}>PRODUCTS</span>
-                  <span className={styles.snapshotValue}>{company._count.products}</span>
+                  <span className={styles.snapshotValue}>{stats.products}</span>
                 </div>
               )}
-              {company._count?.trialRelations > 0 && (
+              {stats.clinicalTrials > 0 && (
                 <div className={styles.snapshotItem}>
                   <span className={styles.snapshotLabel}>TRIALS</span>
-                  <span className={styles.snapshotValue}>{company._count.trialRelations}</span>
+                  <span className={styles.snapshotValue}>{stats.clinicalTrials}</span>
                 </div>
               )}
-              {company._count?.patents > 0 && (
+              {stats.patents > 0 && (
                 <div className={styles.snapshotItem}>
                   <span className={styles.snapshotLabel}>PATENTS</span>
-                  <span className={styles.snapshotValue}>{company._count.patents}</span>
+                  <span className={styles.snapshotValue}>{stats.patents}</span>
                 </div>
               )}
             </div>
