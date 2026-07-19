@@ -8,57 +8,7 @@ import { Section } from "../../../../components/layout/Section";
 import { Button } from "../../../../components/ui/Button";
 import { CategoryCard } from "./CategoryCard";
 
-const CATEGORIES = [
-  {
-    title: "Formulation",
-    count: "18 Companies",
-    icon: <Pill size={24} strokeWidth={1.5} />,
-    colorClass: "text-blue-500",
-    href: "/categories/formulation",
-  },
-  {
-    title: "Biologics",
-    count: "11 Companies",
-    icon: <Dna size={24} strokeWidth={1.5} />,
-    colorClass: "text-purple-500",
-    href: "/categories/biologics",
-  },
-  {
-    title: "Injectables",
-    count: "9 Companies",
-    icon: <Activity size={24} strokeWidth={1.5} />,
-    colorClass: "text-teal-500",
-    href: "/categories/injectables",
-  },
-  {
-    title: "Medical Devices",
-    count: "22 Companies",
-    icon: <HeartPulse size={24} strokeWidth={1.5} />,
-    colorClass: "text-rose-500",
-    href: "/categories/medical-devices",
-  },
-  {
-    title: "Nutraceuticals",
-    count: "14 Companies",
-    icon: <Factory size={24} strokeWidth={1.5} />,
-    colorClass: "text-lime-500",
-    href: "/categories/nutraceuticals",
-  },
-  {
-    title: "Packaging",
-    count: "7 Companies",
-    icon: <Package size={24} strokeWidth={1.5} />,
-    colorClass: "text-sky-500",
-    href: "/categories/packaging",
-  },
-  {
-    title: "More Categories",
-    count: "View All",
-    icon: <LayoutGrid size={24} strokeWidth={1.5} />,
-    colorClass: "text-indigo-500",
-    href: "/categories",
-  },
-];
+import { intelligenceApi } from "../../../directory/services/intelligence.service";
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -85,6 +35,33 @@ const itemVariants: Variants = {
 
 export function BrowseCategories() {
   const router = useRouter();
+  const [categories, setCategories] = React.useState<any[]>([]);
+
+  React.useEffect(() => {
+    intelligenceApi.getCategories().then(res => {
+      setCategories(res.data || []);
+    }).catch(console.error);
+  }, []);
+
+  const displayCategories = categories.slice(0, 6).map(c => {
+    const title = typeof c === "string" ? c : (c.name || "Unknown");
+    const count = typeof c === "string" ? 0 : (c.count || 0);
+    return {
+      title: title,
+      count: `${count} Companies`,
+      icon: <LayoutGrid size={24} strokeWidth={1.5} />,
+      colorClass: "text-indigo-500",
+      href: `/categories/${title.toLowerCase().replace(/\s+/g, '-')}`,
+    };
+  });
+
+  displayCategories.push({
+    title: "More Categories",
+    count: "View All",
+    icon: <LayoutGrid size={24} strokeWidth={1.5} />,
+    colorClass: "text-slate-500",
+    href: "/categories",
+  });
   
   return (
     <Section id="BrowseCategories" className="relative bg-white pt-5 pb-8 lg:pt-8 lg:pb-12 overflow-hidden">
@@ -117,7 +94,7 @@ export function BrowseCategories() {
           </motion.div>
 
           <motion.div variants={containerVariants} className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 lg:gap-4 w-full">
-            {CATEGORIES.map((category) => (
+            {displayCategories.map((category) => (
               <motion.div key={category.title} variants={itemVariants} className="h-full">
                 <CategoryCard 
                   title={category.title}

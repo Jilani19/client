@@ -9,6 +9,7 @@ import Autoplay from "embla-carousel-autoplay";
 import { Container } from "../../../../components/layout/Container";
 import { Section } from "../../../../components/layout/Section";
 import { FeaturedCompanyCard } from "./FeaturedCompanyCard";
+import { intelligenceApi } from "../../../../features/directory/services/intelligence.service";
 
 import pfizerLogo from "@/assets/images/logos/pfizer.png";
 import novartisLogo from "@/assets/images/logos/novartis.png";
@@ -16,48 +17,7 @@ import rocheLogo from "@/assets/images/logos/roche.png";
 import merckLogo from "@/assets/images/logos/merck.png";
 import sanofiLogo from "@/assets/images/logos/sanofi.png";
 
-const MOCK_COMPANIES = [
-  {
-    id: 1,
-    company: "Pfizer Inc.",
-    location: "New York, USA",
-    industry: "Pharma, Biotech",
-    rating: "4.8",
-    logo: pfizerLogo,
-  },
-  {
-    id: 2,
-    company: "Roche Holding AG",
-    location: "Basel, Switzerland",
-    industry: "Pharma, Diagnostics",
-    rating: "4.7",
-    logo: rocheLogo,
-  },
-  {
-    id: 3,
-    company: "Novartis AG",
-    location: "Basel, Switzerland",
-    industry: "Pharma, Healthcare",
-    rating: "4.6",
-    logo: novartisLogo,
-  },
-  {
-    id: 4,
-    company: "Sanofi S.A.",
-    location: "Paris, France",
-    industry: "Pharma, Biotech",
-    rating: "4.5",
-    logo: sanofiLogo,
-  },
-  {
-    id: 5,
-    company: "Merck & Co.",
-    location: "New Jersey, USA",
-    industry: "Pharma, Biotech",
-    rating: "4.6",
-    logo: pfizerLogo,
-  }
-];
+// Dynamic companies will be fetched from the database
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -90,6 +50,13 @@ export function FeaturedCompanies() {
   
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+  const [companies, setCompanies] = useState<any[]>([]);
+
+  useEffect(() => {
+    intelligenceApi.getCompanies({ limit: 8 }).then(res => {
+      setCompanies(res.data || []);
+    }).catch(console.error);
+  }, []);
 
   const scrollPrev = useCallback(() => emblaApi && emblaApi.scrollPrev(), [emblaApi]);
   const scrollNext = useCallback(() => emblaApi && emblaApi.scrollNext(), [emblaApi]);
@@ -144,11 +111,23 @@ export function FeaturedCompanies() {
             
             <div className="overflow-hidden w-full px-1 py-4" ref={emblaRef}>
               <div className="flex gap-4 lg:gap-6 touch-pan-y">
-                {MOCK_COMPANIES.map((company) => (
+                {companies.length > 0 ? companies.map((company: any) => {
+                  const displayName = company.brandName || company.legalName || "Unknown Company";
+                  const fallbackLogo = "https://ui-avatars.com/api/?name=" + encodeURIComponent(displayName) + "&background=random";
+                  return (
                   <div key={company.id} className="flex-[0_0_auto]">
-                    <FeaturedCompanyCard {...company} />
+                    <FeaturedCompanyCard 
+                      company={displayName}
+                      location={company.city ? `${company.city}, ${company.country?.name || ''}` : "Location pending"}
+                      industry={company.companyType || "Healthcare"}
+                      rating={company.trustScore ? company.trustScore.toFixed(1) : "5.0"}
+                      logo={company.logoUrl || fallbackLogo}
+                      href={`/directory/${company.slug || displayName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                    />
                   </div>
-                ))}
+                )}) : (
+                  <div className="text-slate-400 text-sm py-4">No companies found in the database.</div>
+                )}
               </div>
             </div>
 

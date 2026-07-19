@@ -1,0 +1,24 @@
+.provenance {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f6;
+  font-size: 11px;
+  color: #6b7280;
+}
+
+.provIcon {
+  color: #10b981;
+  font-weight: bold;
+}
+
+.provText {
+  font-weight: 500;
+}
+
+.provDate {
+  margin-left: auto;
+  color: #9ca3af;
+}

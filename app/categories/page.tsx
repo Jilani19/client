@@ -4,20 +4,34 @@ import { motion } from "framer-motion";
 import { Pill, Dna, HeartPulse, Activity, Factory, Package, Search, ArrowRight } from "lucide-react";
 import { Container } from "../../components/layout/Container";
 import Link from "next/link";
-
-const CATEGORIES = [
-  { slug: "formulation", title: "Formulation", count: "18 Companies", icon: Pill, color: "text-blue-500", bg: "bg-blue-50", desc: "Solid, liquid, and semi-solid dosage form manufacturing and development." },
-  { slug: "biologics", title: "Biologics", count: "11 Companies", icon: Dna, color: "text-purple-500", bg: "bg-purple-50", desc: "Large molecule therapies, biosimilars, and advanced therapy medicinal products." },
-  { slug: "injectables", title: "Injectables", count: "9 Companies", icon: Activity, color: "text-teal-500", bg: "bg-teal-50", desc: "Sterile manufacturing, pre-filled syringes, and lyophilized products." },
-  { slug: "medical-devices", title: "Medical Devices", count: "22 Companies", icon: HeartPulse, color: "text-rose-500", bg: "bg-rose-50", desc: "Diagnostic, therapeutic, and surgical medical equipment manufacturers." },
-  { slug: "nutraceuticals", title: "Nutraceuticals", count: "14 Companies", icon: Factory, color: "text-lime-500", bg: "bg-lime-50", desc: "Dietary supplements, functional foods, and vitamins." },
-  { slug: "packaging", title: "Packaging", count: "7 Companies", icon: Package, color: "text-sky-500", bg: "bg-sky-50", desc: "Primary and secondary pharmaceutical packaging materials." },
-];
+import { intelligenceApi } from "../../features/directory/services/intelligence.service";
 
 export default function CategoriesPage() {
   const [search, setSearch] = useState("");
+  const [categories, setCategories] = useState<any[]>([]);
 
-  const filtered = CATEGORIES.filter(c => c.title.toLowerCase().includes(search.toLowerCase()));
+  React.useEffect(() => {
+    intelligenceApi.getCategories().then(res => {
+      setCategories(res.data || []);
+    }).catch(console.error);
+  }, []);
+
+  const displayCategories = categories.map((c, idx) => {
+    const icons = [Pill, Dna, Activity, HeartPulse, Factory, Package];
+    const colors = ["text-blue-500", "text-purple-500", "text-teal-500", "text-rose-500", "text-lime-500", "text-sky-500"];
+    const bgs = ["bg-blue-50", "bg-purple-50", "bg-teal-50", "bg-rose-50", "bg-lime-50", "bg-sky-50"];
+    return {
+      slug: c.name.toLowerCase().replace(/\s+/g, '-'),
+      title: c.name,
+      count: `${c.count} Companies`,
+      icon: icons[idx % icons.length],
+      color: colors[idx % colors.length],
+      bg: bgs[idx % bgs.length],
+      desc: "Companies specialized in this sector."
+    };
+  });
+
+  const filtered = displayCategories.filter(c => c.title.toLowerCase().includes(search.toLowerCase()));
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-slate-50 dark:bg-transparent pt-32 pb-24">

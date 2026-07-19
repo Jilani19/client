@@ -7,79 +7,15 @@ import { Container } from "../../../../components/layout/Container";
 import { Section } from "../../../../components/layout/Section";
 import { JobCard } from "./JobCard";
 
-import pfizerLogo from "@/assets/images/logos/pfizer.png";
-import novartisLogo from "@/assets/images/logos/novartis.png";
-import rocheLogo from "@/assets/images/logos/roche.png";
-import merckLogo from "@/assets/images/logos/merck.png";
-
-const MOCK_JOBS = [
-  {
-    id: 1,
-    title: "Senior Clinical Research Associate",
-    company: "Pfizer Inc.",
-    logo: pfizerLogo,
-    location: "New York, USA",
-    type: "Full-Time",
-    salary: "$120k - $150k",
-    experience: "Senior Level",
-    postedTime: "2 hours ago",
-    isUrgent: true,
-    isRemote: true,
-  },
-  {
-    id: 2,
-    title: "Quality Assurance Manager",
-    company: "Novartis AG",
-    logo: novartisLogo,
-    location: "Basel, Switzerland",
-    type: "Full-Time",
-    experience: "Mid-Senior Level",
-    postedTime: "5 hours ago",
-    isUrgent: false,
-    isRemote: false,
-  },
-  {
-    id: 3,
-    title: "Biostatistician",
-    company: "Roche Holding AG",
-    logo: rocheLogo,
-    location: "San Francisco, USA",
-    type: "Contract",
-    salary: "$90/hr",
-    experience: "Mid Level",
-    postedTime: "1 day ago",
-    isUrgent: false,
-    isRemote: true,
-  },
-  {
-    id: 4,
-    title: "Regulatory Affairs Specialist",
-    company: "Merck & Co.",
-    logo: merckLogo,
-    location: "New Jersey, USA",
-    type: "Full-Time",
-    salary: "$95k - $125k",
-    experience: "Entry-Mid Level",
-    postedTime: "2 days ago",
-    isUrgent: false,
-    isRemote: false,
-  }
-];
+// Jobs will be dynamically loaded from the database once the Jobs API is implemented.
+const MOCK_JOBS: any[] = [];
 
 const FILTERS = ["All Roles", "Clinical Research", "Regulatory", "Manufacturing", "Quality Assurance"];
 
 export function CareerOpportunities() {
   const [activeFilter, setActiveFilter] = React.useState("All Roles");
 
-  const filteredJobs = MOCK_JOBS.filter(job => {
-    if (activeFilter === "All Roles") return true;
-    // Simple mock logic: match active filter to title keywords
-    if (activeFilter === "Clinical Research") return job.title.includes("Clinical") || job.title.includes("Biostatistician");
-    if (activeFilter === "Regulatory") return job.title.includes("Regulatory");
-    if (activeFilter === "Manufacturing") return false; // Mock data has no manufacturing jobs
-    if (activeFilter === "Quality Assurance") return job.title.includes("Quality");
-    return true;
-  });
+  const filteredJobs = MOCK_JOBS;
 
   return (
     <Section id="Careers" className="bg-[#F8FAFC] dark:bg-transparent py-8 lg:py-10 border-t border-slate-100 dark:border-white/5">
@@ -166,7 +102,7 @@ export function CareerOpportunities() {
               href="/jobs" 
               className="flex items-center justify-center gap-2 px-6 py-2.5 bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 shadow-sm rounded-lg text-[13px] font-bold text-slate-800 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 dark:hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-white/10 transition-all"
             >
-              Explore 5,000+ More Roles <ArrowRight size={16} />
+              Explore All Roles <ArrowRight size={16} />
             </Link>
           </div>
 

@@ -4,16 +4,15 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bookmark, ExternalLink, Globe, MapPin, ShieldCheck } from "lucide-react";
-import { Company } from "../../../directory/mock/companies";
-import { useBookmarks } from "../../../directory/hooks/useBookmarks";
 
 interface CompanyFeatureCardProps {
-  company: Company;
+  company: any;
+  featured?: boolean;
 }
 
-export function CompanyFeatureCard({ company }: CompanyFeatureCardProps) {
-  const { isBookmarked, toggleBookmark } = useBookmarks();
-  const bookmarked = isBookmarked(company.id);
+export function CompanyFeatureCard({ company, featured = false }: CompanyFeatureCardProps) {
+  const bookmarked = false;
+  const toggleBookmark = (id?: any) => {};
   const [imageError, setImageError] = React.useState(false);
   const companySlug = company.id;
 

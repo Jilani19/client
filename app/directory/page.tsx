@@ -1,217 +1,259 @@
 "use client";
-import React, { useState } from "react";
-import { availableEmployeeSizes, CERTIFICATIONS } from "../../features/directory/constants";
-import { Hero } from "../../features/directory/components/Hero";
-import { TopSearchBar } from "../../features/directory/components/TopSearchBar";
-import { CategoryHorizontalBar } from "../../features/directory/components/CategoryHorizontalBar";
-import { FilterSidebar } from "../../features/directory/components/FilterSidebar";
-import { availableRevenueRanges, availableProductsList } from "../../features/directory/constants";
-import { ResultsHeader } from "../../features/directory/components/ResultsHeader";
-import { Container } from "../../components/layout/Container";
-import { CompanyCard } from "../../features/directory/components/CompanyCard";
-import { CompanyListCard } from "../../features/directory/components/CompanyListCard";
-import { AGGridTable } from "../../features/directory/components/AGGridTable";
-import { TableView } from "../../features/directory/components/TableView";
-import { Pagination } from "../../features/directory/components/Pagination";
-import { DirectoryCTA } from "../../features/directory/components/DirectoryCTA";
-import { useCompanyDirectory } from "../../features/directory/hooks/useCompanyDirectory";
-import { AnimatePresence, motion } from "framer-motion";
-import { Search } from "lucide-react";
-import dynamic from "next/dynamic";
 
-const MapView = dynamic(() => import("../../features/directory/components/MapView"), {
-  ssr: false,
-  loading: () => <div className="w-full h-[600px] bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse flex items-center justify-center">Loading Map...</div>
-});
+import React, { useState, useEffect, Suspense, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import styles from "../../features/directory/components/DirectoryLayout.module.css";
+import { FiltersSidebar } from "../../features/directory/components/FiltersSidebar";
+import { DirectoryHero } from "../../features/directory/components/DirectoryHero";
+import { CompanyGrid } from "../../features/directory/components/CompanyGrid";
+import { CompanyTable } from "../../features/directory/components/CompanyTable";
+import { CompanyMap } from "../../features/directory/components/CompanyMap";
+import { CompanySkeleton } from "../../features/directory/components/CompanySkeleton";
+import { intelligenceApi } from "../../features/directory/services/intelligence.service";
 
 function DirectoryContent() {
-  const [viewMode, setViewMode] = useState<"grid" | "compact" | "ag-grid" | "table" | "map">("grid");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  const {
-    activeFilters,
-    draftFilters,
-    setDraftFilters,
-    sortOption,
-    setSortOption,
-    currentPage,
-    setCurrentPage,
-    itemsPerPage,
-    setItemsPerPage,
-    totalItems,
-    totalPages,
-    paginatedCompanies,
-    availableCategories,
-    availableCompanyTypes,
-    availableProducts,
-    applyFilters,
-    clearAllFilters,
-  } = useCompanyDirectory();
+  const [companies, setCompanies] = useState<any[]>([]);
+  const [stats, setStats] = useState<any>({});
+  const [categories, setCategories] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  
+  const defaultLimit = 12;
+  const [meta, setMeta] = useState<any>({ page: 1, totalPages: 1, total: 0, limit: defaultLimit });
+  
+  const [viewMode, setViewMode] = useState<"grid" | "table" | "map">("grid");
+  const [searchInput, setSearchInput] = useState(searchParams.get("search") || "");
 
+  const filters = Object.fromEntries(searchParams.entries());
 
-  // Handle Search Execution
-  const handleSearch = () => {
-    applyFilters();
+  // Load persisted view mode
+  useEffect(() => {
+    const savedView = localStorage.getItem("directoryViewMode");
+    if (savedView === "table" || savedView === "map") setViewMode(savedView as any);
+  }, []);
+
+  const handleViewModeChange = (mode: "grid" | "table" | "map") => {
+    setViewMode(mode);
+    localStorage.setItem("directoryViewMode", mode);
   };
 
-  const renderContent = () => {
-    if (paginatedCompanies.length === 0) {
-      return (
-        <div className="flex flex-col items-center justify-center py-24 px-6 text-center bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-white/10 rounded-2xl w-full">
-          <div className="w-16 h-16 bg-slate-50 dark:bg-white/5 rounded-full flex items-center justify-center mb-4">
-            <Search size={28} className="text-slate-400" />
-          </div>
-          <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">No companies found</h3>
-          <p className="text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-6">
-            We couldn't find any companies matching your current filters. Try adjusting your search criteria or clearing filters.
-          </p>
-          <button 
-            onClick={clearAllFilters} 
-            className="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg font-bold transition-all shadow-sm"
-          >
-            Clear All Filters
-          </button>
-        </div>
-      );
-    }
+  // Debounce search
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      if (searchInput !== (searchParams.get("search") || "")) {
+        updateFilter("search", searchInput);
+      }
+    }, 300);
+    return () => clearTimeout(handler);
+  }, [searchInput]);
 
-    switch (viewMode) {
-      case "ag-grid":
-        return <AGGridTable companies={paginatedCompanies} />;
-      case "table":
-        return <TableView companies={paginatedCompanies} />;
-      case "map":
-        return <MapView companies={paginatedCompanies} />;
-      case "compact":
-        return (
-          <div className="flex flex-col gap-4 w-full">
-            <AnimatePresence mode="popLayout">
-              {paginatedCompanies.map((company) => (
-                <motion.div
-                  key={company.id}
-                  layout
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <CompanyListCard company={company} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        );
-      case "grid":
-      default:
-        return (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6 w-full">
-            <AnimatePresence mode="popLayout">
-              {paginatedCompanies.map((company) => (
-                <motion.div
-                  key={company.id}
-                  layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <CompanyCard company={company} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
-        );
+  useEffect(() => {
+    const fetchInitial = async () => {
+      try {
+        setLoading(true);
+        const limit = Number(searchParams.get("limit")) || defaultLimit;
+        const [compRes, statsRes, catRes] = await Promise.all([
+          intelligenceApi.getCompanies({ page: 1, limit, ...filters }),
+          intelligenceApi.getStats(),
+          intelligenceApi.getCategories() // Keep just in case, but stats.typeDistribution is better
+        ]);
+        setCompanies(compRes.data || []);
+        setMeta(compRes.meta || { page: 1, totalPages: 1, total: 0, limit });
+        setStats(statsRes.data || {});
+        setCategories(catRes.data?.categories || (Array.isArray(catRes.data) ? catRes.data : []));
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchInitial();
+  }, [searchParams]);
+
+  const updateFilter = (key: string, value: string) => {
+    const current = new URLSearchParams(Array.from(searchParams.entries()));
+    if (value) {
+      current.set(key, value);
+    } else {
+      current.delete(key);
+    }
+    if (key !== 'page') current.set('page', '1');
+    router.push(`${pathname}?${current.toString()}`);
+  };
+
+  const clearAllFilters = () => {
+    router.push(pathname);
+    setSearchInput("");
+  };
+
+  const removeFilter = (key: string) => {
+    if (key === "search") setSearchInput("");
+    updateFilter(key, "");
+  };
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= meta.totalPages) {
+      updateFilter('page', newPage.toString());
     }
   };
+
+  const activeChips = useMemo(() => {
+    const chips = [];
+    for (const [key, value] of Object.entries(filters)) {
+      if (["page", "limit", "sort", "order"].includes(key)) continue;
+      if (value === "true") chips.push({ key, label: key });
+      else chips.push({ key, label: `${key}: ${value}` });
+    }
+    return chips;
+  }, [filters]);
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-slate-50 dark:bg-transparent pb-20">
-      
-      {/* 1. Hero Section */}
-      <Hero />
-
-      <Container className="-mt-14 relative z-20">
-        
-        {/* 2. Search Section */}
-        <div className="mb-6">
-          <TopSearchBar 
-            searchQuery={draftFilters.searchQuery}
-            setSearchQuery={(val) => setDraftFilters(prev => ({ ...prev, searchQuery: val }))}
-            onSearch={handleSearch}
-          />
-        </div>
-
-        {/* 3. Category Strip */}
-        <div className="mb-10">
-          <CategoryHorizontalBar 
-            activeCategory={draftFilters.category}
-            onSelectCategory={(val) => {
-              setDraftFilters(prev => ({ ...prev, category: val }));
-              applyFilters();
-            }}
-          />
-        </div>
-
-        {/* 4. Directory Layout */}
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+    <div className={styles.dashboardContainer}>
+      <div className={styles.mainPanel}>
+        <div className={styles.scrollArea}>
           
-          {/* 5. Filter Sidebar */}
-          <div className="w-full lg:w-[320px] shrink-0 sticky top-[90px] h-[calc(100vh-100px)] overflow-y-auto hide-scrollbar rounded-xl border border-transparent">
-            <FilterSidebar
-              draftFilters={draftFilters}
-              setDraftFilters={setDraftFilters}
-              availableCategories={availableCategories}
-              availableCompanyTypes={availableCompanyTypes}
-              availableCertifications={CERTIFICATIONS}
-              availableProducts={availableProductsList}
-              availableRevenueRanges={availableRevenueRanges}
-              availableEmployeeSizes={availableEmployeeSizes}
-              onApply={applyFilters}
-              onClear={clearAllFilters}
-            />
-          </div>
-
-          {/* Right Content */}
-          <div className="flex-1 flex flex-col w-full overflow-hidden">
+          <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 32px', paddingTop: '32px' }}>
+            <DirectoryHero />
             
-            {/* 6. Results Header & View Toggles */}
-            <ResultsHeader 
-              viewMode={viewMode}
-              setViewMode={setViewMode}
-              sortOption={sortOption}
-              setSortOption={setSortOption}
-              totalCompanies={totalItems}
-            />
-
-            {/* Content Area */}
-            <div className="mt-4 min-h-[500px]">
-              {renderContent()}
+            <div className={styles.premiumSearchContainer}>
+              <div className={styles.searchInner}>
+                <div className={styles.searchInputGroup}>
+                  <svg className={styles.searchIcon} viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input 
+                    type="text" 
+                    placeholder="Search company by name, brand, ticker, CIK, LEI..." 
+                    className={styles.premiumSearchInput}
+                    value={searchInput}
+                    onChange={(e) => setSearchInput(e.target.value)}
+                  />
+                </div>
+                <div className={styles.searchActions}>
+                  <button className={styles.exploreMapBtn} onClick={() => handleViewModeChange("map")}>
+                    <span style={{ fontSize: '1.2rem', marginRight: '6px' }}>🌍</span> Explore Map
+                  </button>
+                </div>
+              </div>
             </div>
 
-            {/* 7. Pagination */}
-            <Pagination 
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={totalItems}
-              itemsPerPage={itemsPerPage}
-              onPageChange={setCurrentPage}
-              onPageSizeChange={setItemsPerPage}
-            />
+          </div>
 
-            {/* 8. CTA Banner */}
-            <DirectoryCTA />
+          <div className={styles.directoryContent}>
+            
+            <aside style={{ width: '280px', flexShrink: 0, position: 'sticky', top: '32px', height: 'fit-content' }}>
+              <FiltersSidebar categories={categories} />
+            </aside>
 
+            <div className={styles.centerContent}>
+              
+              {activeChips.length > 0 && (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '16px', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600 }}>Active Filters:</span>
+                  {activeChips.map(chip => (
+                    <span key={chip.key} style={{ background: '#e0e7ff', color: '#4f46e5', padding: '4px 10px', borderRadius: '16px', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 500 }}>
+                      {chip.label}
+                      <button onClick={() => removeFilter(chip.key)} style={{ background: 'none', border: 'none', color: '#4f46e5', cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center' }}>&times;</button>
+                    </span>
+                  ))}
+                  <button onClick={clearAllFilters} style={{ background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', fontSize: '0.8rem', textDecoration: 'underline' }}>Clear All</button>
+                </div>
+              )}
+
+              <div className={styles.resultsHeader}>
+                <span>Showing page {meta.page} of {meta.totalPages} ({meta.total.toLocaleString()} companies)</span>
+                <div className={styles.resultsActions}>
+                  <div style={{ display: 'flex', background: '#f1f5f9', borderRadius: '8px', padding: '4px', gap: '4px' }}>
+                    <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: viewMode === "grid" ? 'white' : 'transparent', color: viewMode === "grid" ? '#4f46e5' : '#64748b', fontWeight: 600, fontSize: '0.8rem', boxShadow: viewMode === "grid" ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => handleViewModeChange("grid")}>🗂 Cards</button>
+                    <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: viewMode === "table" ? 'white' : 'transparent', color: viewMode === "table" ? '#4f46e5' : '#64748b', fontWeight: 600, fontSize: '0.8rem', boxShadow: viewMode === "table" ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => handleViewModeChange("table")}>📋 Table</button>
+                    <button style={{ padding: '6px 12px', borderRadius: '6px', border: 'none', background: viewMode === "map" ? 'white' : 'transparent', color: viewMode === "map" ? '#4f46e5' : '#64748b', fontWeight: 600, fontSize: '0.8rem', boxShadow: viewMode === "map" ? '0 1px 3px rgba(0,0,0,0.1)' : 'none', cursor: 'pointer', transition: 'all 0.2s' }} onClick={() => handleViewModeChange("map")}>🗺 Map</button>
+                  </div>
+                  
+                  <span className={styles.sort}>
+                    Sort by 
+                    <select 
+                      className={styles.sortSelect}
+                      value={filters.sort || ""}
+                      onChange={(e) => updateFilter("sort", e.target.value)}
+                    >
+                      <option value="">Most Relevant</option>
+                      <option value="A-Z">A → Z</option>
+                      <option value="Z-A">Z → A</option>
+                      <option value="Newest Added">Newest Added</option>
+                      <option value="Oldest Added">Oldest Added</option>
+                      <option value="Most Products">Most Products</option>
+                      <option value="Most Clinical Trials">Most Clinical Trials</option>
+                      <option value="Most Patents">Most Patents</option>
+                      <option value="Most Publications">Most Publications</option>
+                      <option value="Most Complete">Most Complete</option>
+                      <option value="Most Verified">Most Verified</option>
+                      <option value="Recently Updated">Recently Updated</option>
+                    </select>
+                  </span>
+                </div>
+              </div>
+
+              {loading ? (
+                <CompanySkeleton count={meta.limit || defaultLimit} viewMode={viewMode === "map" ? "grid" : viewMode} />
+              ) : companies.length > 0 ? (
+                viewMode === "map" ? <CompanyMap companies={companies} /> : viewMode === "grid" ? <CompanyGrid companies={companies} /> : <CompanyTable companies={companies} />
+              ) : (
+                <div style={{ padding: '60px', textAlign: 'center', background: 'white', borderRadius: '12px', border: '1px dashed #cbd5e1' }}>
+                  <div style={{ fontSize: '48px', marginBottom: '16px' }}>🔍</div>
+                  <h3 style={{ fontSize: '1.2rem', color: '#0f172a', marginBottom: '8px' }}>No Companies Found</h3>
+                  <p style={{ color: '#64748b', marginBottom: '24px' }}>We couldn't find any companies matching your current filters.</p>
+                  <button onClick={clearAllFilters} style={{ background: '#4f46e5', color: 'white', padding: '8px 16px', borderRadius: '6px', border: 'none', cursor: 'pointer', fontWeight: 600 }}>Clear All Filters</button>
+                </div>
+              )}
+              
+              {/* Pagination (Hidden in Map mode) */}
+              {companies.length > 0 && !loading && viewMode !== "map" && (
+                <div className={styles.paginationRow}>
+                  <div className={styles.pageInfo}>
+                    Showing <strong>{((meta.page - 1) * meta.limit) + 1} - {Math.min(meta.page * meta.limit, meta.total)}</strong> of <strong>{meta.total}</strong> companies.
+                  </div>
+                  <div className={styles.pageControls}>
+                    <button className={styles.pageArrow} onClick={() => handlePageChange(1)} disabled={meta.page <= 1}>&laquo;</button>
+                    <button className={styles.pageArrow} onClick={() => handlePageChange(meta.page - 1)} disabled={meta.page <= 1}>&lsaquo;</button>
+                    <button className={styles.pageActive}>{meta.page}</button>
+                    <button className={styles.pageArrow} onClick={() => handlePageChange(meta.page + 1)} disabled={meta.page >= meta.totalPages}>&rsaquo;</button>
+                    <button className={styles.pageArrow} onClick={() => handlePageChange(meta.totalPages)} disabled={meta.page >= meta.totalPages}>&raquo;</button>
+                  </div>
+                  <div className={styles.perPageWrap}>
+                    <span className={styles.showText}>Show</span>
+                    <select 
+                      className={styles.perPageSelectInput} 
+                      value={meta.limit} 
+                      onChange={(e) => updateFilter("limit", e.target.value)}
+                    >
+                      <option value="10">10</option>
+                      <option value="12">12</option>
+                      <option value="20">20</option>
+                      <option value="25">25</option>
+                      <option value="50">50</option>
+                      <option value="100">100</option>
+                    </select>
+                    <span className={styles.showText}>per page</span>
+                  </div>
+                </div>
+              )}
+
+            </div>
           </div>
         </div>
-
-      </Container>
+      </div>
     </div>
   );
 }
 
 export default function DirectoryPage() {
   return (
-    <React.Suspense fallback={<div className="min-h-screen flex items-center justify-center">Loading Directory...</div>}>
+    <Suspense fallback={<div style={{ padding: '40px', textAlign: 'center' }}>Loading directory...</div>}>
       <DirectoryContent />
-    </React.Suspense>
+    </Suspense>
   );
 }

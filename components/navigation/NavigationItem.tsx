@@ -18,17 +18,16 @@ export function NavigationItem({ href, label, isActive, className, onClick, isEx
       target={isExternal ? "_blank" : undefined}
       rel={isExternal ? "noopener noreferrer" : undefined}
       className={cn(
-        "relative text-sm font-semibold transition-colors hover:text-primary py-2",
-        isActive ? "text-primary" : "text-navy-600 dark:text-navy-300",
+        "text-[13px] font-bold transition-all px-4 py-2 rounded-lg",
+        isActive 
+          ? "border-2 border-[#1e3a8a] text-[#1e3a8a] bg-transparent" 
+          : "text-slate-600 hover:text-slate-900 border-2 border-transparent",
         className
       )}
       aria-current={isActive ? "page" : undefined}
       onClick={onClick}
     >
       {label}
-      {isActive && (
-        <span className="absolute bottom-0 left-0 w-full h-[2px] bg-primary rounded-t-full" />
-      )}
     </Link>
   );
 }

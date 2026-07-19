@@ -1,0 +1,60 @@
+.pillsContainer {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin: 32px 0;
+  flex-wrap: wrap;
+}
+
+.pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 140px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+}
+
+.pill:hover {
+  border-color: #4f46e5;
+  box-shadow: 0 10px 15px rgba(79, 70, 229, 0.05);
+  transform: translateY(-2px);
+}
+
+.activePill {
+  border-color: #4f46e5;
+  background-color: #eef2ff;
+  box-shadow: 0 10px 15px rgba(79, 70, 229, 0.1);
+}
+
+.pillIcon {
+  font-size: 24px;
+}
+
+.pillText {
+  text-align: center;
+}
+
+.pillName {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 2px;
+}
+
+.activePill .pillName {
+  color: #4f46e5;
+}
+
+.pillCount {
+  font-size: 10px;
+  color: #6b7280;
+  font-weight: 500;
+}
