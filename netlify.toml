@@ -7,4 +7,4 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  NEXT_PUBLIC_API_URL = "https://api.yourdomain.com" # Replace with actual Render URL
+  NEXT_PUBLIC_API_URL = "https://server-directory.onrender.com/api/v1" # Production Render URL
