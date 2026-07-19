@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { EmptyStateCard } from "../EmptyStateCard";
 import { ModuleContainer } from "../shared/ModuleContainer";
 import { DataTable, Column } from "../shared/DataTable";
-import { DetailDrawer } from "../shared/DetailDrawer";
+import { DetailDrawer } from "../shared/DetailDrawer"; import { buildCompanyStats } from "@/src/lib/companyStats";
 
 export function GeographicTab({ company }: { company: any }) {
   const facilities: any[] = company.facilities || [];
