@@ -5,6 +5,7 @@ import { ProvenanceBadge } from "./ProvenanceBadge";
 import { ModuleFilters } from "./shared/ModuleFilters";
 import { DetailDrawer } from "./shared/DetailDrawer";
 import { ModuleSummaryCards } from "./shared/ModuleSummaryCards";
+import { buildCompanyStats } from "@/src/lib/companyStats";
 import { PremiumDataTable } from "./PremiumDataTable";
 import { LayoutGrid, List } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
